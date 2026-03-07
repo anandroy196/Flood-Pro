@@ -1,0 +1,1078 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Flood detect Pro - Real-time Flood Detection</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            background: linear-gradient(135deg, #1e3c72 0%, #2a5298 50%, #7e57c2 100%);
+            color: #333;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            min-height: 100vh;
+            transition: all 0.3s ease;
+        }
+
+        body.night-mode {
+            background: linear-gradient(135deg, #0a0e27 0%, #1a1a4a 50%, #2d1b4e 100%);
+            color: #e0e0e0;
+        }
+
+        /* Header */
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 20px;
+            background: rgba(255, 255, 255, 0.15);
+            backdrop-filter: blur(15px);
+            border-bottom: 2px solid rgba(255, 255, 255, 0.3);
+            box-shadow: 0 5px 20px rgba(0, 0, 0, 0.1);
+        }
+
+        body.night-mode .header {
+            background: rgba(0, 0, 0, 0.4);
+            border-bottom: 2px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .brand {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            color: white;
+            font-size: 24px;
+            font-weight: bold;
+        }
+
+        .brand i {
+            font-size: 28px;
+        }
+
+        .header-controls {
+            display: flex;
+            gap: 15px;
+        }
+
+        .btn {
+            background: rgba(255, 255, 255, 0.2);
+            border: 2px solid rgba(255, 255, 255, 0.4);
+            color: white;
+            padding: 10px 15px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 16px;
+            transition: all 0.3s ease;
+            font-weight: 600;
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.1);
+        }
+
+        .btn:hover {
+            background: rgba(255, 255, 255, 0.3);
+            transform: translateY(-2px);
+            box-shadow: 0 6px 15px rgba(0, 0, 0, 0.15);
+        }
+
+        body.night-mode .btn {
+            background: rgba(255, 255, 255, 0.1);
+        }
+
+        body.night-mode .btn:hover {
+            background: rgba(255, 255, 255, 0.15);
+        }
+
+        /* Main Container */
+        .container {
+            display: grid;
+            grid-template-columns: 300px 1fr;
+            gap: 20px;
+            padding: 20px;
+            height: calc(100vh - 80px);
+        }
+
+        /* Sidebar */
+        .sidebar {
+            background: rgba(255, 255, 255, 0.97);
+            border-radius: 15px;
+            padding: 20px;
+            overflow-y: auto;
+            box-shadow: 0 15px 35px rgba(0, 0, 0, 0.15);
+            border: 1px solid rgba(255, 255, 255, 0.3);
+            backdrop-filter: blur(10px);
+        }
+
+        body.night-mode .sidebar {
+            background: rgba(20, 20, 40, 0.95);
+            color: #e0e0e0;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .widget {
+            margin-bottom: 25px;
+        }
+
+        .widget-title {
+            font-size: 14px;
+            font-weight: 600;
+            color: #666;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            margin-bottom: 12px;
+        }
+
+        body.night-mode .widget-title {
+            color: #aaa;
+        }
+
+        /* Time Widget */
+        .time-display {
+            font-size: 36px;
+            font-weight: bold;
+            color: #667eea;
+            font-family: 'Courier New', monospace;
+            line-height: 1.2;
+        }
+
+        body.night-mode .time-display {
+            color: #7dd3fc;
+        }
+
+        .date-display {
+            font-size: 14px;
+            color: #999;
+            margin-top: 5px;
+        }
+
+        body.night-mode .date-display {
+            color: #aaa;
+        }
+
+        /* Weather Widget */
+        .weather-box {
+            background: linear-gradient(135deg, #ff6b6b 0%, #ee5a6f 50%, #c92a2a 100%);
+            color: white;
+            padding: 20px;
+            border-radius: 12px;
+            margin-bottom: 15px;
+            box-shadow: 0 8px 20px rgba(255, 107, 107, 0.3);
+        }
+
+        body.night-mode .weather-box {
+            background: linear-gradient(135deg, #8b0000 0%, #a02a2a 50%, #5d2020 100%);
+            box-shadow: 0 8px 20px rgba(255, 107, 107, 0.2);
+        }
+
+        .weather-temp {
+            font-size: 32px;
+            font-weight: bold;
+            text-align: center;
+        }
+
+        .weather-desc {
+            font-size: 14px;
+            text-align: center;
+            margin-top: 5px;
+            opacity: 0.9;
+        }
+
+        .weather-details {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+            margin-top: 15px;
+            font-size: 12px;
+        }
+
+        .weather-detail {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 5px;
+        }
+
+        .weather-detail i {
+            font-size: 18px;
+        }
+
+        /* Flood Alerts List */
+        .alert-item {
+            background: #fff3cd;
+            border-left: 4px solid #ffc107;
+            padding: 12px;
+            border-radius: 6px;
+            margin-bottom: 10px;
+            font-size: 13px;
+            cursor: pointer;
+            transition: background 0.2s ease;
+        }
+
+        .alert-item:hover {
+            background: #ffe8a1;
+        }
+
+        body.night-mode .alert-item {
+            background: rgba(255, 193, 7, 0.1);
+            border-left: 4px solid #ffa500;
+            color: #ffeb3b;
+        }
+
+        .alert-item.critical {
+            background: #f8d7da;
+            border-left-color: #dc3545;
+        }
+
+        body.night-mode .alert-item.critical {
+            background: rgba(220, 53, 69, 0.1);
+            border-left-color: #ff6b6b;
+            color: #ff8787;
+        }
+
+        .alert-location {
+            font-weight: 600;
+            margin-bottom: 5px;
+        }
+
+        .alert-severity {
+            display: inline-block;
+            padding: 3px 8px;
+            border-radius: 3px;
+            font-size: 11px;
+            background: rgba(0, 0, 0, 0.1);
+            margin-top: 5px;
+        }
+
+        /* Action Buttons */
+        .action-btn {
+            width: 100%;
+            padding: 12px;
+            margin-bottom: 10px;
+            background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 13px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            transition: all 0.3s ease;
+            font-weight: 600;
+            box-shadow: 0 5px 15px rgba(79, 172, 254, 0.3);
+        }
+
+        .action-btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 10px 25px rgba(79, 172, 254, 0.4);
+        }
+
+        body.night-mode .action-btn {
+            background: linear-gradient(135deg, #0096c7 0%, #0077b6 100%);
+        }
+
+        body.night-mode .action-btn:hover {
+            box-shadow: 0 10px 25px rgba(0, 150, 199, 0.4);
+        }
+
+        /* Map Area */
+        .map-section {
+            background: rgba(255, 255, 255, 0.97);
+            border-radius: 15px;
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+            box-shadow: 0 15px 35px rgba(0, 0, 0, 0.15);
+            border: 1px solid rgba(255, 255, 255, 0.3);
+        }
+
+        body.night-mode .map-section {
+            background: rgba(20, 20, 40, 0.95);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        /* Leaflet Map */
+        #mapContainer {
+            flex: 1;
+            position: relative;
+            border-radius: 10px;
+            overflow: hidden;
+        }
+
+        #mapContainer .leaflet-container {
+            height: 100%;
+        }
+
+        .leaflet-control-attribution {
+            display: none;
+        }
+
+        /* Map Controls */
+        .map-controls {
+            padding: 15px;
+            display: flex;
+            gap: 10px;
+            background: rgba(255, 255, 255, 0.5);
+            border-top: 1px solid rgba(0, 0, 0, 0.1);
+        }
+
+        body.night-mode .map-controls {
+            background: rgba(0, 0, 0, 0.2);
+        }
+
+        .map-controls input {
+            flex: 1;
+            padding: 10px 15px;
+            border: 1px solid #ddd;
+            border-radius: 6px;
+            font-size: 13px;
+        }
+
+        body.night-mode .map-controls input {
+            background: #2a2a3a;
+            border-color: #444;
+            color: #e0e0e0;
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .container {
+                grid-template-columns: 1fr;
+                height: auto;
+            }
+
+            .brand span {
+                display: none;
+            }
+
+            .sidebar {
+                max-height: 300px;
+            }
+        }
+
+        /* Scrollbar */
+        .sidebar::-webkit-scrollbar {
+            width: 6px;
+        }
+
+        .sidebar::-webkit-scrollbar-track {
+            background: rgba(0, 0, 0, 0.05);
+        }
+
+        .sidebar::-webkit-scrollbar-thumb {
+            background: #667eea;
+            border-radius: 3px;
+        }
+
+        body.night-mode .sidebar::-webkit-scrollbar-thumb {
+            background: #1e3a8a;
+        }
+
+        /* Theme Toggle (inline in header) */
+        .theme-toggle {
+            background: rgba(255, 255, 255, 0.06);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            color: white;
+            width: 40px;
+            height: 40px;
+            border-radius: 8px;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 16px;
+            transition: all 0.25s ease;
+        }
+
+        .theme-toggle:hover {
+            background: rgba(255, 255, 255, 0.12);
+            transform: rotate(20deg);
+        }
+
+        /* Legend */
+        .map-legend {
+            padding: 15px;
+            background: rgba(255, 255, 255, 0.5);
+            border-top: 1px solid rgba(0, 0, 0, 0.1);
+            font-size: 12px;
+        }
+
+        body.night-mode .map-legend {
+            background: rgba(0, 0, 0, 0.2);
+        }
+
+        .legend-item {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 8px;
+        }
+
+        .legend-marker {
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+        }
+
+        .legend-marker.user {
+            background: #667eea;
+        }
+
+        .legend-marker.flood {
+            background: #ff4444;
+        }
+
+        .legend-marker.shelter {
+            background: #44aa44;
+        }
+
+        .legend-marker.freefood {
+            background: #ff7f50;
+        }
+
+        /* Profile picture in sidebar */
+        .profile-pic {
+            width: 64px;
+            height: 64px;
+            border-radius: 50%;
+            object-fit: cover;
+            border: 3px solid rgba(255,255,255,0.08);
+            margin-bottom: 10px;
+            display: block;
+        }
+
+        /* Small spinner for search */
+        .spinner {
+            width: 18px;
+            height: 18px;
+            border: 3px solid rgba(255,255,255,0.15);
+            border-top: 3px solid #ffffff;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+            display: none;
+        }
+
+        /* Toast */
+        .toast {
+            position: fixed;
+            right: 20px;
+            bottom: 20px;
+            background: rgba(0,0,0,0.8);
+            color: #fff;
+            padding: 12px 16px;
+            border-radius: 8px;
+            box-shadow: 0 6px 18px rgba(0,0,0,0.3);
+            display: none;
+            z-index: 2000;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+    </style>
+</head>
+<body>
+    <!-- Header -->
+    <div class="header">
+        <div class="brand">
+            <i class="fas fa-water"></i>
+            <span>Flood Pro</span>
+        </div>
+        <div class="header-controls">
+            <button class="btn" onclick="centerMap()" title="Center Map">
+                <i class="fas fa-location-dot"></i>
+            </button>
+            <button class="btn theme-toggle" onclick="toggleTheme()" title="Toggle Night Mode">
+                <i class="fas fa-moon"></i>
+            </button>
+            <button class="btn" onclick="goToSettings()" title="Settings">
+                <i class="fas fa-cog"></i>
+            </button>
+            <button class="btn" onclick="logout()" title="Logout">
+                <i class="fas fa-sign-out-alt"></i>
+            </button>
+        </div>
+    </div>
+
+    <!-- Settings Modal -->
+    <div id="settingsModal" style="display:none;position:fixed;top:0;left:0;right:0;bottom:0;background:rgba(0,0,0,0.6);z-index:150;align-items:center;justify-content:center;">
+        <div style="background:#fff;padding:20px 30px;border-radius:12px;min-width:280px;box-shadow:0 10px 25px rgba(0,0,0,0.3);">
+            <h3 style="margin-top:0;margin-bottom:15px;color:#333;">Settings</h3>
+            <button class="action-btn" style="width:100%;margin-bottom:8px;" onclick="window.location.href='settings.html';">Open Full Settings</button>
+            <button class="action-btn" style="width:100%;margin-bottom:8px;" onclick="logout();">Logout</button>
+            <button class="action-btn" style="width:100%;background:#ccc;color:#333;" onclick="document.getElementById('settingsModal').style.display='none';">Close</button>
+        </div>
+    </div>
+    <!-- Main Container -->
+    <div class="container">
+        <!-- Sidebar -->
+        <div class="sidebar">
+            <!-- User Info -->
+            <div class="widget" style="text-align:center;">
+                <img id="profilePic" src="" alt="Profile" class="profile-pic" onerror="this.style.display='none'">
+                <div class="widget-title">Welcome</div>
+                <div id="userName" style="font-size: 16px; font-weight: 600; margin-bottom: 5px;">User</div>
+                <div id="userEmail" style="font-size: 12px; color: #999;">user@example.com</div>
+            </div>
+
+            <!-- Time Widget -->
+            <div class="widget">
+                <div class="widget-title">Current Time</div>
+                <div class="time-display" id="currentTime">00:00</div>
+                <div class="date-display" id="currentDate">Loading...</div>
+            </div>
+
+            <!-- Weather Widget -->
+            <div class="widget">
+                <div class="widget-title">Weather</div>
+                <div class="weather-box">
+                    <div class="weather-temp" id="weatherTemp">25°C</div>
+                    <div class="weather-desc" id="weatherDesc">Partly Cloudy</div>
+                    <div class="weather-details">
+                        <div class="weather-detail">
+                            <i class="fas fa-droplets"></i>
+                            <span id="weatherHumidity">65%</span>
+                        </div>
+                        <div class="weather-detail">
+                            <i class="fas fa-wind"></i>
+                            <span id="weatherWind">12 km/h</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Flood Alerts -->
+            <div class="widget">
+                <div class="widget-title">
+                    <i class="fas fa-exclamation-triangle"></i> Nearby Alerts
+                </div>
+                <div id="alertsList" style="max-height: 250px; overflow-y: auto;">
+                    <div style="color: #999; font-size: 12px; text-align: center; padding: 20px 0;">
+                        No active alerts
+                    </div>
+                </div>
+            </div>
+
+            <!-- Distance / Shelter Info -->
+            <div class="widget" id="distanceCard" style="display:none;">
+                <div class="widget-title"><i class="fas fa-route"></i> Nearest Shelter</div>
+                <div id="distanceContent" style="font-size:14px;padding:10px 0;"> </div>
+            </div>
+
+            <!-- Action Buttons -->
+            <div class="widget">
+                <button class="action-btn" onclick="reportFlood()">
+                    <i class="fas fa-plus-circle"></i> Report Flood
+                </button>
+                <button class="action-btn" onclick="findShelter()" title="Locate nearest shelter and provide distance/start link">
+                    <i class="fas fa-house"></i> Find Shelter
+                </button>
+                <button class="action-btn" onclick="callEmergency()">
+                    <i class="fas fa-phone"></i> Emergency
+                </button>
+            </div>
+        </div>
+
+        <!-- Map Section -->
+        <div class="map-section">
+            <div id="mapContainer"></div>
+
+            <!-- Map Controls -->
+            <div class="map-controls">
+                <input type="text" id="searchInput" placeholder="Search location..." onkeypress="handleSearch(event)">
+                <div id="searchSpinner" class="spinner" title="Searching..." style="margin-left:8px; align-self:center;"></div>
+                <button class="btn" onclick="zoomIn()" style="width: auto;">
+                    <i class="fas fa-plus"></i>
+                </button>
+                <button class="btn" onclick="zoomOut()" style="width: auto;">
+                    <i class="fas fa-minus"></i>
+                </button>
+            </div>
+
+            <!-- Legend -->
+            <div class="map-legend">
+                <strong style="display: block; margin-bottom: 10px;">Legend</strong>
+                <div class="legend-item">
+                    <div class="legend-marker user"></div>
+                    <span>Your Location</span>
+                </div>
+                <div class="legend-item">
+                    <div class="legend-marker flood"></div>
+                    <span>Flood Alert</span>
+                </div>
+                <div class="legend-item">
+                    <div class="legend-marker shelter"></div>
+                    <span>Shelter</span>
+                </div>
+                <div class="legend-item">
+                    <div class="legend-marker freefood"></div>
+                    <span>Free Food</span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+    <script>
+        // ===== MAP INITIALIZATION =====
+        let map;
+        let userMarker;
+        let floodMarkers = [];
+        let shelterMarkers = [];
+        let searchMarker = null;
+        let routeLayer = null;
+        let freeFoodMarkers = [];
+
+        // Initialize Leaflet map
+        function initMap() {
+            map = L.map('mapContainer').setView([28.7041, 77.1025], 13); // Delhi coordinates
+            
+            L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+                attribution: '',
+                maxZoom: 19,
+                className: 'map-tiles'
+            }).addTo(map);
+
+            // Get user location
+            if (navigator.geolocation) {
+                navigator.geolocation.getCurrentPosition(position => {
+                    const lat = position.coords.latitude;
+                    const lng = position.coords.longitude;
+                    
+                    map.setView([lat, lng], 13);
+                    
+                    // Add user marker
+                    userMarker = L.circleMarker([lat, lng], {
+                        radius: 8,
+                        fillColor: '#667eea',
+                        color: '#fff',
+                        weight: 3,
+                        opacity: 1,
+                        fillOpacity: 0.8
+                    }).addTo(map).bindPopup('📍 Your Location');
+                    
+                    mapState.userLocation = { lat: lat, lng: lng };
+                });
+            }
+            
+            // Add flood markers
+            mapState.floodMarkers.forEach((flood, index) => {
+                const color = flood.severity === 'high' ? '#ff4444' : 
+                              flood.severity === 'medium' ? '#ffaa44' : '#ffff44';
+                
+                const marker = L.circleMarker([flood.lat, flood.lng], {
+                    radius: 10,
+                    fillColor: color,
+                    color: '#fff',
+                    weight: 2,
+                    opacity: 1,
+                    fillOpacity: 0.8
+                }).addTo(map).bindPopup(`
+                    <b>${flood.location}</b><br>
+                    Severity: ${flood.severity.toUpperCase()}
+                `);
+                
+                floodMarkers.push(marker);
+            });
+            
+            // Add shelter markers
+            mapState.shelters.forEach(shelter => {
+                const marker = L.circleMarker([shelter.lat, shelter.lng], {
+                    radius: 8,
+                    fillColor: '#44aa44',
+                    color: '#fff',
+                    weight: 2,
+                    opacity: 1,
+                    fillOpacity: 0.8
+                }).addTo(map).bindPopup(`<b>${shelter.name}</b>`);
+                
+                shelterMarkers.push(marker);
+            });
+
+            // Add free-food markers
+            mapState.freeFood.forEach(food => {
+                const fm = L.circleMarker([food.lat, food.lng], {
+                    radius: 8,
+                    fillColor: '#ff7f50',
+                    color: '#fff',
+                    weight: 2,
+                    opacity: 1,
+                    fillOpacity: 0.9
+                }).addTo(map).bindPopup(`<b>${food.name}</b><br>Free food available`);
+                freeFoodMarkers.push(fm);
+            });
+
+            // Attach click handlers to shelter markers to show Start link and distance
+            shelterMarkers.forEach((m, idx) => {
+                const s = mapState.shelters[idx];
+                m.on('click', () => {
+                    const origin = (mapState.userLocation && mapState.userLocation.lat) ? `${mapState.userLocation.lat},${mapState.userLocation.lng}` : '';
+                    let popup = `<b>${s.name}</b>`;
+                    if (origin) {
+                        const d = haversine(mapState.userLocation.lat, mapState.userLocation.lng, s.lat, s.lng);
+                        popup += `<br>Distance: ${d.toFixed(1)} km`;
+                    }
+                    const startUrl = `https://www.google.com/maps/dir/?api=1${origin?`&origin=${origin}`:''}&destination=${s.lat},${s.lng}&travelmode=driving`;
+                    popup += `<br><a href="${startUrl}" target="_blank">Start</a>`;
+                    m.bindPopup(popup).openPopup();
+                });
+            });
+        }
+        
+        // Resize map on window resize
+        window.addEventListener('resize', () => {
+            if (map) map.invalidateSize();
+        });
+
+        // ===== MAP DATA =====
+        let mapState = {
+            userLocation: {},
+            floodMarkers: [
+                { lat: 28.7041, lng: 77.1025, severity: 'high', location: 'Yamuna River' },
+                { lat: 28.5355, lng: 77.3910, severity: 'medium', location: 'Sector 62 Road' },
+                { lat: 28.4089, lng: 77.0784, severity: 'low', location: 'Noida Area' }
+            ],
+            shelters: [
+                { lat: 28.6139, lng: 77.2090, name: 'Delhi School Shelter' },
+                { lat: 28.5244, lng: 77.1855, name: 'Hospital Shelter' },
+                { lat: 28.4595, lng: 77.0265, name: 'Community Center' },
+                { lat: 28.6950, lng: 77.1200, name: 'Northside Relief Camp' },
+                { lat: 28.6400, lng: 77.1000, name: 'Westside Community Hall' },
+                { lat: 28.5800, lng: 77.2000, name: 'East End Shelter' },
+                { lat: 28.6000, lng: 77.1100, name: 'Riverbank Shelter' },
+                { lat: 28.6500, lng: 77.1550, name: 'Southside Relief' },
+                { lat: 28.6100, lng: 77.2200, name: 'North Campus Shelter' },
+                { lat: 28.5700, lng: 77.1800, name: 'Harbor Shelter' }
+            ],
+            freeFood: [
+                { lat: 28.7050, lng: 77.1000, name: 'Free Food Center - East' },
+                { lat: 28.5300, lng: 77.3900, name: 'Community Kitchen - South' },
+                { lat: 28.4100, lng: 77.0800, name: 'Relief Food Stall - Downtown' },
+                { lat: 28.6150, lng: 77.2050, name: 'City Centre Soup Kitchen' }
+            ]
+        };
+
+        // ===== THEME MANAGEMENT =====
+        function toggleTheme() {
+            const body = document.body;
+            const toggle = document.querySelector('.theme-toggle i');
+            const isDark = body.classList.contains('night-mode');
+
+            if (isDark) {
+                body.classList.remove('night-mode');
+                toggle.className = 'fas fa-moon';
+                localStorage.setItem('theme', 'light');
+            } else {
+                body.classList.add('night-mode');
+                toggle.className = 'fas fa-sun';
+                localStorage.setItem('theme', 'night');
+            }
+            if (typeof redrawMap === 'function') redrawMap();
+        }
+
+        function redrawMap() {
+            // small helper to refresh map rendering after theme change
+            if (map) {
+                setTimeout(() => map.invalidateSize(), 200);
+            }
+        }
+
+        // close modal when clicking backdrop
+        document.addEventListener('click', e => {
+            const modal = document.getElementById('settingsModal');
+            if (modal && modal.style.display === 'flex') {
+                if (e.target === modal) {
+                    modal.style.display = 'none';
+                }
+            }
+        });
+
+        function loadTheme() {
+            const theme = localStorage.getItem('theme') || 'light';
+            if (theme === 'night') {
+                document.body.classList.add('night-mode');
+                document.querySelector('.theme-toggle i').className = 'fas fa-sun';
+            }
+        }
+
+        // ===== MAP INTERACTIONS =====
+        function centerMap() {
+            if (navigator.geolocation) {
+                navigator.geolocation.getCurrentPosition(position => {
+                    map.setView([position.coords.latitude, position.coords.longitude], 13);
+                });
+            }
+        }
+
+        function goToSettings() {
+            const user = localStorage.getItem('currentUser');
+            if (user) {
+                // open inline modal instead of immediate redirect
+                const modal = document.getElementById('settingsModal');
+                if (modal) modal.style.display = 'flex';
+            } else {
+                showToast('Please log in before opening settings', 3000);
+            }
+        }
+
+        function zoomIn() {
+            map.zoomIn();
+        }
+
+        function zoomOut() {
+            map.zoomOut();
+        }
+
+        // ===== TIME & DATE =====
+        function updateTimeAndDate() {
+            const now = new Date();
+            const time = now.toLocaleTimeString('en-US', { 
+                hour: '2-digit', 
+                minute: '2-digit' 
+            });
+            const date = now.toLocaleDateString('en-US', { 
+                weekday: 'short',
+                month: 'short',
+                day: 'numeric'
+            });
+
+            document.getElementById('currentTime').textContent = time;
+            document.getElementById('currentDate').textContent = date;
+        }
+
+        // ===== WEATHER =====
+        function updateWeather() {
+            // Mock weather data
+            const temps = [20, 22, 25, 28, 30, 29, 26, 23];
+            const conditions = ['Sunny', 'Partly Cloudy', 'Cloudy', 'Rainy', 'Stormy', 'Clear'];
+            const humidity = [45, 55, 65, 75, 85];
+            const wind = [10, 12, 15, 20, 25];
+
+            const temp = temps[Math.floor(Math.random() * temps.length)];
+            const condition = conditions[Math.floor(Math.random() * conditions.length)];
+            const humid = humidity[Math.floor(Math.random() * humidity.length)];
+            const w = wind[Math.floor(Math.random() * wind.length)];
+
+            document.getElementById('weatherTemp').textContent = temp + '°C';
+            document.getElementById('weatherDesc').textContent = condition;
+            document.getElementById('weatherHumidity').textContent = humid + '%';
+            document.getElementById('weatherWind').textContent = w + ' km/h';
+        }
+
+        // ===== USER INFO =====
+        function loadUserInfo() {
+            const user = JSON.parse(localStorage.getItem('currentUser'));
+            if (!user) {
+                window.location.href = 'login.html';
+                return;
+            }
+
+            document.getElementById('userName').textContent = user.name || 'User';
+            document.getElementById('userEmail').textContent = user.email || 'user@example.com';
+            const pic = document.getElementById('profilePic');
+            if (pic) {
+                if (user.profilePic) {
+                    pic.src = user.profilePic;
+                    pic.style.display = 'block';
+                } else {
+                    pic.style.display = 'none';
+                }
+            }
+        }
+
+        // ===== ALERTS =====
+        function updateAlerts() {
+            const alertsList = document.getElementById('alertsList');
+            const alerts = [
+                { location: 'River Area', severity: 'high', time: 'Now' },
+                { location: 'City Center', severity: 'medium', time: '30 min ago' },
+                { location: 'Downtown', severity: 'low', time: '2 hours ago' }
+            ];
+
+            alertsList.innerHTML = alerts.map(alert => `
+                <div class="alert-item ${alert.severity}">
+                    <div class="alert-location">${alert.location}</div>
+                    <div class="alert-severity">${alert.severity.toUpperCase()} - ${alert.time}</div>
+                </div>
+            `).join('');
+        }
+
+        // ===== USER ACTIONS =====
+        function reportFlood() {
+            const desc = prompt('Describe the flood situation (location, severity etc.):');
+            if (desc) {
+                showToast('Flood report submitted! Thank you for your contribution.',3000);
+            }
+        }
+
+        function findShelter() {
+            const shelters = mapState.shelters || [];
+            if (!shelters.length) {
+                alert('No shelter data available');
+                return;
+            }
+
+            function haversine(lat1, lon1, lat2, lon2) {
+                function toRad(v){return v * Math.PI/180;}
+                const R = 6371; // km
+                const dLat = toRad(lat2-lat1);
+                const dLon = toRad(lon2-lon1);
+                const a = Math.sin(dLat/2)*Math.sin(dLat/2) + Math.cos(toRad(lat1))*Math.cos(toRad(lat2))*Math.sin(dLon/2)*Math.sin(dLon/2);
+                const c = 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1-a));
+                return R * c;
+            }
+
+            // Determine reference location
+            let refLat, refLng;
+            if (mapState.userLocation && mapState.userLocation.lat && mapState.userLocation.lng) {
+                refLat = mapState.userLocation.lat;
+                refLng = mapState.userLocation.lng;
+            } else if (userMarker) {
+                const latlng = userMarker.getLatLng();
+                refLat = latlng.lat; refLng = latlng.lng;
+            } else if (map) {
+                const c = map.getCenter(); refLat = c.lat; refLng = c.lng;
+            } else {
+                alert('Unable to determine your location');
+                return;
+            }
+
+            // Find nearest
+            let nearest = null; let nearestDist = Infinity;
+            shelters.forEach(s => {
+                const d = haversine(refLat, refLng, s.lat, s.lng);
+                if (d < nearestDist) { nearestDist = d; nearest = s; }
+            });
+
+            if (nearest) {
+                // Pan and show popup with distance
+                map.setView([nearest.lat, nearest.lng], 14);
+                const popup = `<b>${nearest.name || nearest.location || 'Shelter'}</b><br>Distance: ${nearestDist.toFixed(1)} km`;
+                // open popup on marker (find or create matching marker)
+                let targetMarker = null;
+                shelterMarkers.forEach(m => {
+                    const ll = m.getLatLng();
+                    if (Math.abs(ll.lat - nearest.lat) < 0.0001 && Math.abs(ll.lng - nearest.lng) < 0.0001) targetMarker = m;
+                });
+                if (!targetMarker) {
+                    targetMarker = L.circleMarker([nearest.lat, nearest.lng], {
+                        radius: 8, fillColor: '#44aa44', color: '#fff', weight:2, fillOpacity:0.9
+                    }).addTo(map);
+                    shelterMarkers.push(targetMarker);
+                }
+                targetMarker.bindPopup(popup).openPopup();
+
+                // draw route (simple straight line)
+                if (routeLayer) { map.removeLayer(routeLayer); routeLayer = null; }
+                routeLayer = L.polyline([[refLat, refLng], [nearest.lat, nearest.lng]], {color:'#3388ff', weight:3, dashArray:'6 6'}).addTo(map);
+
+                // Update sidebar distance card
+                const card = document.getElementById('distanceCard');
+                const content = document.getElementById('distanceContent');
+                if (card && content) {
+                    content.innerHTML = `<strong>${nearest.name || nearest.location || 'Shelter'}</strong><br>Distance: ${nearestDist.toFixed(1)} km<br><small>Tap Find Shelter again to re-center.</small>`;
+                    card.style.display = 'block';
+                }
+
+                showToast(`Nearest shelter: ${nearest.name || 'Shelter'} — ${nearestDist.toFixed(1)} km`);
+            } else {
+                alert('No shelters found');
+            }
+        }
+
+        // Toast helper
+        function showToast(msg, ms=3500) {
+            let t = document.getElementById('globalToast');
+            if (!t) {
+                t = document.createElement('div'); t.id = 'globalToast'; t.className = 'toast'; document.body.appendChild(t);
+            }
+            t.textContent = msg;
+            t.style.display = 'block';
+            clearTimeout(t._timeout);
+            t._timeout = setTimeout(() => { t.style.display = 'none'; }, ms);
+        }
+
+        function callEmergency() {
+            alert('Emergency contacts:\n\n• Police: 100\n• Hospital: 102\n• Disaster Management: 1078');
+        }
+
+        // toggleSettings no longer used, navigation handled directly
+
+        function logout() {
+            if (confirm('Are you sure you want to logout?')) {
+                localStorage.removeItem('currentUser');
+                window.location.href = 'login.html';
+            }
+        }
+
+        function handleSearch(event) {
+            if (event.key === 'Enter') {
+                const query = document.getElementById('searchInput').value.trim();
+                if (!query) return;
+
+                const spinner = document.getElementById('searchSpinner');
+                if (spinner) spinner.style.display = 'inline-block';
+
+                const attemptSearch = (attempt) => {
+                    const url = 'https://nominatim.openstreetmap.org/search?format=json&limit=1&q=' + encodeURIComponent(query);
+                    fetch(url, {headers: {'Accept':'application/json'}})
+                        .then(res => {
+                            if (res.status === 429) throw { type: 'rate', res };
+                            return res.json();
+                        })
+                        .then(results => {
+                            if (spinner) spinner.style.display = 'none';
+                            if (results && results.length > 0) {
+                                const r = results[0];
+                                const lat = parseFloat(r.lat);
+                                const lon = parseFloat(r.lon);
+                                map.setView([lat, lon], 13);
+                                if (searchMarker) { map.removeLayer(searchMarker); }
+                                searchMarker = L.marker([lat, lon]).addTo(map).bindPopup(r.display_name).openPopup();
+                            } else {
+                                // no results - allow one retry
+                                if (attempt < 1) {
+                                    setTimeout(() => attemptSearch(attempt+1), 1000);
+                                } else {
+                                    alert('Location not found.');
+                                    if (spinner) spinner.style.display = 'none';
+                                }
+                            }
+                        })
+                        .catch(err => {
+                            if (spinner) spinner.style.display = 'none';
+                            if (err && err.type === 'rate') {
+                                // simple fallback: retry once
+                                if (attempt < 1) setTimeout(() => attemptSearch(attempt+1), 1200);
+                                else alert('Search rate-limited. Please wait and try again.');
+                            } else {
+                                console.error('Search error', err);
+                                alert('Search failed. Check your internet connection.');
+                            }
+                        });
+                };
+
+                attemptSearch(0);
+                document.getElementById('searchInput').value = '';
+            }
+        }
+
+        // ===== STARTUP =====
+        loadTheme();
+        loadUserInfo();
+        updateTimeAndDate();
+        updateWeather();
+        updateAlerts();
+        initMap();
+
+        setInterval(updateTimeAndDate, 1000);
+        setInterval(updateWeather, 30000);
+    </script>
+</body>
+</html>

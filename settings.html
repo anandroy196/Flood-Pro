@@ -1,0 +1,811 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Settings - Flood Pro</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: #333;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            min-height: 100vh;
+            transition: all 0.3s ease;
+        }
+
+        body.night-mode {
+            background: linear-gradient(135deg, #0f0f23 0%, #1a1a3a 100%);
+            color: #e0e0e0;
+        }
+
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 20px;
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(10px);
+            border-bottom: 1px solid rgba(255, 255, 255, 0.2);
+        }
+
+        body.night-mode .header {
+            background: rgba(0, 0, 0, 0.3);
+        }
+
+        .title {
+            color: white;
+            font-size: 24px;
+            font-weight: bold;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .back-btn {
+            background: rgba(255, 255, 255, 0.2);
+            border: none;
+            color: white;
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            cursor: pointer;
+            font-size: 18px;
+            transition: all 0.3s ease;
+        }
+
+        .back-btn:hover {
+            background: rgba(255, 255, 255, 0.3);
+        }
+
+        .header-controls {
+            display: flex;
+            gap: 10px;
+        }
+
+        .btn {
+            background: rgba(255, 255, 255, 0.2);
+            border: 1px solid rgba(255, 255, 255, 0.3);
+            color: white;
+            padding: 10px 15px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 16px;
+            transition: all 0.3s ease;
+        }
+
+        .btn:hover {
+            background: rgba(255, 255, 255, 0.3);
+        }
+
+        .theme-toggle {
+            background: rgba(255, 255, 255, 0.06);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            color: white;
+            width: 40px;
+            height: 40px;
+            border-radius: 8px;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 16px;
+            transition: all 0.25s ease;
+        }
+
+        .theme-toggle:hover {
+            background: rgba(255, 255, 255, 0.12);
+            transform: rotate(20deg);
+        }
+
+        .container {
+            max-width: 600px;
+            margin: 30px auto;
+            padding: 20px;
+        }
+
+        .settings-card {
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 15px;
+            padding: 25px;
+            margin-bottom: 20px;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.1);
+        }
+
+        body.night-mode .settings-card {
+            background: rgba(30, 30, 50, 0.9);
+            color: #e0e0e0;
+        }
+
+        .settings-group {
+            margin-bottom: 25px;
+        }
+
+        .settings-group:last-child {
+            margin-bottom: 0;
+        }
+
+        .setting-title {
+            font-size: 14px;
+            font-weight: 600;
+            color: #666;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            margin-bottom: 15px;
+            padding-bottom: 10px;
+            border-bottom: 1px solid rgba(0, 0, 0, 0.1);
+        }
+
+        body.night-mode .setting-title {
+            color: #aaa;
+            border-bottom-color: rgba(255, 255, 255, 0.1);
+        }
+
+        .setting-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 15px 0;
+            border-bottom: 1px solid rgba(0, 0, 0, 0.05);
+        }
+
+        body.night-mode .setting-row {
+            border-bottom-color: rgba(255, 255, 255, 0.05);
+        }
+
+        .setting-row:last-child {
+            border-bottom: none;
+        }
+
+        .setting-label {
+            font-size: 15px;
+            font-weight: 500;
+        }
+
+        .setting-description {
+            font-size: 12px;
+            color: #999;
+            margin-top: 3px;
+        }
+
+        body.night-mode .setting-description {
+            color: #aaa;
+        }
+
+        .toggle-switch {
+            position: relative;
+            display: inline-block;
+            width: 50px;
+            height: 26px;
+            margin: 0;
+        }
+
+        .toggle-switch input {
+            opacity: 0;
+            width: 0;
+            height: 0;
+        }
+
+        .toggle-slider {
+            position: absolute;
+            cursor: pointer;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background-color: #ccc;
+            transition: 0.4s;
+            border-radius: 26px;
+        }
+
+        .toggle-slider:before {
+            position: absolute;
+            content: "";
+            height: 20px;
+            width: 20px;
+            left: 3px;
+            bottom: 3px;
+            background-color: white;
+            transition: 0.4s;
+            border-radius: 50%;
+        }
+
+        input:checked + .toggle-slider {
+            background-color: #667eea;
+        }
+
+        input:checked + .toggle-slider:before {
+            transform: translateX(24px);
+        }
+
+        .form-input {
+            width: 100%;
+            padding: 10px 15px;
+            border: 1px solid #ddd;
+            border-radius: 6px;
+            font-size: 14px;
+            margin-top: 8px;
+            transition: all 0.3s ease;
+        }
+
+        .form-input:focus {
+            outline: none;
+            border-color: #667eea;
+            box-shadow: 0 0 5px rgba(102, 126, 234, 0.3);
+        }
+
+        body.night-mode .form-input {
+            background: #2a2a3a;
+            border-color: #444;
+            color: #e0e0e0;
+        }
+
+        .save-btn {
+            width: 100%;
+            padding: 12px;
+            background: #667eea;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 15px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            margin-top: 20px;
+        }
+
+        .save-btn:hover {
+            background: #764ba2;
+            transform: translateY(-2px);
+        }
+
+        body.night-mode .save-btn {
+            background: #1e3a8a;
+        }
+
+        .danger-btn {
+            width: 100%;
+            padding: 12px;
+            background: #ff4444;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 15px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .danger-btn:hover {
+            background: #cc0000;
+        }
+
+        .profile-preview {
+            width: 72px;
+            height: 72px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 32px;
+            font-weight: bold;
+            margin: 0 auto 15px;
+            overflow: hidden;
+        }
+
+        .profile-preview img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .toast {
+            position: fixed;
+            right: 20px;
+            bottom: 20px;
+            background: rgba(0,0,0,0.8);
+            color: #fff;
+            padding: 12px 16px;
+            border-radius: 8px;
+            box-shadow: 0 6px 18px rgba(0,0,0,0.3);
+            display: none;
+            z-index: 2000;
+        }
+
+        @media (max-width: 768px) {
+            .container {
+                margin: 20px 0;
+                padding: 10px;
+            }
+
+            .settings-card {
+                padding: 15px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Header -->
+    <div class="header">
+        <div class="title">
+            <button class="back-btn" onclick="goBack()">
+                <i class="fas fa-arrow-left"></i>
+            </button>
+            Settings
+        </div>
+        <div class="header-controls">
+            <button class="theme-toggle" onclick="toggleTheme()" title="Toggle Night Mode">
+                <i class="fas fa-moon"></i>
+            </button>
+            <button class="btn" onclick="logout()">
+                <i class="fas fa-sign-out-alt"></i> Logout
+            </button>
+        </div>
+    </div>
+
+    <!-- Main Content -->
+    <div class="container">
+        <!-- Profile Card -->
+        <div class="settings-card">
+            <div class="settings-group">
+                <div class="setting-title">Account Information</div>
+                
+                <div class="profile-preview" id="profilePreview">
+                    <span id="profileInitial">U</span>
+                    <img id="profileImage" style="display: none;">
+                </div>
+                
+                <div class="setting-row">
+                    <div>
+                        <div class="setting-label">Name</div>
+                        <div class="setting-description">Your full name</div>
+                    </div>
+                </div>
+                <input type="text" id="userName" class="form-input" placeholder="Enter your name">
+
+                <div class="setting-row" style="margin-top: 20px;">
+                    <div>
+                        <div class="setting-label">Email</div>
+                        <div class="setting-description">Your email address</div>
+                    </div>
+                </div>
+                <input type="email" id="userEmail" class="form-input" readonly style="background: #f5f5f5;">
+
+                <div style="margin-top:15px;">
+                    <label class="setting-label">Profile Picture</label>
+                    <div class="setting-description">Upload a profile picture (optional)</div>
+                    <input type="file" id="profilePicInput" accept="image/*" class="form-input" style="padding:6px 10px;" onchange="previewProfilePic(this)">
+                </div>
+            </div>
+
+            <button class="save-btn" onclick="saveProfile()">
+                <i class="fas fa-save"></i> Save Profile
+            </button>
+        </div>
+
+        <!-- Preferences Card -->
+        <div class="settings-card">
+            <div class="settings-group">
+                <div class="setting-title">Preferences</div>
+
+                <div class="setting-row">
+                    <div>
+                        <div class="setting-label">Email Notifications</div>
+                        <div class="setting-description">Receive alerts via email</div>
+                    </div>
+                    <label class="toggle-switch">
+                        <input type="checkbox" id="emailNotifs" checked>
+                        <span class="toggle-slider"></span>
+                    </label>
+                </div>
+
+                <div class="setting-row">
+                    <div>
+                        <div class="setting-label">Push Notifications</div>
+                        <div class="setting-description">Instant alerts on your device</div>
+                    </div>
+                    <label class="toggle-switch">
+                        <input type="checkbox" id="pushNotifs" checked>
+                        <span class="toggle-slider"></span>
+                    </label>
+                </div>
+
+                <div class="setting-row">
+                    <div>
+                        <div class="setting-label">Location Services</div>
+                        <div class="setting-description">Use your location for alerts</div>
+                    </div>
+                    <label class="toggle-switch">
+                        <input type="checkbox" id="locationServices" checked>
+                        <span class="toggle-slider"></span>
+                    </label>
+                </div>
+
+                <div class="setting-row">
+                    <div>
+                        <div class="setting-label">Dark Mode</div>
+                        <div class="setting-description">Toggle night theme (syncs with header)</div>
+                    </div>
+                    <label class="toggle-switch">
+                        <input type="checkbox" id="darkModeToggle" onchange="syncDarkMode()">
+                        <span class="toggle-slider"></span>
+                    </label>
+                </div>
+            </div>
+
+            <button class="save-btn" onclick="savePreferences()">
+                <i class="fas fa-check"></i> Save Preferences
+            </button>
+        </div>
+
+        <!-- Notifications Card -->
+        <div class="settings-card">
+            <div class="settings-group">
+                <div class="setting-title">Alert Levels</div>
+
+                <div class="setting-row">
+                    <div>
+                        <div class="setting-label">Low Severity Alerts</div>
+                        <div class="setting-description">Minor flood situations</div>
+                    </div>
+                    <label class="toggle-switch">
+                        <input type="checkbox" id="lowAlerts" checked>
+                        <span class="toggle-slider"></span>
+                    </label>
+                </div>
+
+                <div class="setting-row">
+                    <div>
+                        <div class="setting-label">Medium Severity Alerts</div>
+                        <div class="setting-description">Moderate flood situations</div>
+                    </div>
+                    <label class="toggle-switch">
+                        <input type="checkbox" id="mediumAlerts" checked>
+                        <span class="toggle-slider"></span>
+                    </label>
+                </div>
+
+                <div class="setting-row">
+                    <div>
+                        <div class="setting-label">High Severity Alerts</div>
+                        <div class="setting-description">Critical flood situations</div>
+                    </div>
+                    <label class="toggle-switch">
+                        <input type="checkbox" id="highAlerts" checked>
+                        <span class="toggle-slider"></span>
+                    </label>
+                </div>
+            </div>
+        </div>
+
+        <!-- Security Card -->
+        <div class="settings-card">
+            <div class="settings-group">
+                <div class="setting-title">Security</div>
+                
+                <div class="setting-row">
+                    <div>
+                        <div class="setting-label">Change Password</div>
+                        <div class="setting-description">Update your password</div>
+                    </div>
+                </div>
+                <input type="password" id="currentPassword" class="form-input" placeholder="Current password">
+                <input type="password" id="newPassword" class="form-input" placeholder="New password">
+                <input type="password" id="confirmPassword" class="form-input" placeholder="Confirm new password">
+                
+                <button class="save-btn" onclick="changePassword()" style="margin-top: 10px;">
+                    <i class="fas fa-lock"></i> Update Password
+                </button>
+            </div>
+        </div>
+
+        <!-- Danger Zone -->
+        <div class="settings-card">
+            <div class="settings-group">
+                <div class="setting-title" style="color: #ff4444;">Danger Zone</div>
+                
+                <button class="danger-btn" onclick="deleteAccount()">
+                    <i class="fas fa-trash"></i> Delete Account
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <div class="toast" id="toast"></div>
+
+    <script>
+        // Current user data
+        let currentUser = null;
+
+        // ===== INITIALIZATION =====
+        document.addEventListener('DOMContentLoaded', function() {
+            loadUserData();
+            loadTheme();
+            loadPreferences();
+        });
+
+        // ===== USER DATA =====
+        function loadUserData() {
+            // Try both storage keys for compatibility
+            currentUser = JSON.parse(localStorage.getItem('currentUser')) || 
+                         JSON.parse(localStorage.getItem('loginUser'));
+            
+            if (!currentUser) {
+                showToast('Please log in first', 'error');
+                setTimeout(() => {
+                    window.location.href = 'login.html';
+                }, 1500);
+                return;
+            }
+
+            // Update UI with user data
+            document.getElementById('userName').value = currentUser.name || '';
+            document.getElementById('userEmail').value = currentUser.email || '';
+            
+            // Update profile preview
+            const initial = document.getElementById('profileInitial');
+            if (initial) {
+                initial.textContent = currentUser.name ? currentUser.name.charAt(0).toUpperCase() : 'U';
+            }
+
+            // Load profile picture if exists
+            if (currentUser.profilePic) {
+                const img = document.getElementById('profileImage');
+                const initial = document.getElementById('profileInitial');
+                img.src = currentUser.profilePic;
+                img.style.display = 'block';
+                initial.style.display = 'none';
+            }
+        }
+
+        // ===== THEME MANAGEMENT =====
+        function loadTheme() {
+            const theme = localStorage.getItem('theme') || 'light';
+            const body = document.body;
+            const themeToggle = document.querySelector('.theme-toggle i');
+            const darkModePref = document.getElementById('darkModeToggle');
+            
+            if (theme === 'night') {
+                body.classList.add('night-mode');
+                if (themeToggle) themeToggle.className = 'fas fa-sun';
+                if (darkModePref) darkModePref.checked = true;
+            } else {
+                body.classList.remove('night-mode');
+                if (themeToggle) themeToggle.className = 'fas fa-moon';
+                if (darkModePref) darkModePref.checked = false;
+            }
+        }
+
+        function toggleTheme() {
+            const body = document.body;
+            const themeToggle = document.querySelector('.theme-toggle i');
+            const darkModePref = document.getElementById('darkModeToggle');
+            
+            if (body.classList.contains('night-mode')) {
+                body.classList.remove('night-mode');
+                themeToggle.className = 'fas fa-moon';
+                localStorage.setItem('theme', 'light');
+                if (darkModePref) darkModePref.checked = false;
+            } else {
+                body.classList.add('night-mode');
+                themeToggle.className = 'fas fa-sun';
+                localStorage.setItem('theme', 'night');
+                if (darkModePref) darkModePref.checked = true;
+            }
+        }
+
+        function syncDarkMode() {
+            const checkbox = document.getElementById('darkModeToggle');
+            if (!checkbox) return;
+
+            if (checkbox.checked) {
+                document.body.classList.add('night-mode');
+                document.querySelector('.theme-toggle i').className = 'fas fa-sun';
+                localStorage.setItem('theme', 'night');
+            } else {
+                document.body.classList.remove('night-mode');
+                document.querySelector('.theme-toggle i').className = 'fas fa-moon';
+                localStorage.setItem('theme', 'light');
+            }
+        }
+
+        // ===== PROFILE FUNCTIONS =====
+        function previewProfilePic(input) {
+            if (input.files && input.files[0]) {
+                const reader = new FileReader();
+                
+                reader.onload = function(e) {
+                    const img = document.getElementById('profileImage');
+                    const initial = document.getElementById('profileInitial');
+                    
+                    img.src = e.target.result;
+                    img.style.display = 'block';
+                    initial.style.display = 'none';
+                };
+                
+                reader.readAsDataURL(input.files[0]);
+            }
+        }
+
+        function saveProfile() {
+            if (!currentUser) {
+                showToast('No user logged in', 'error');
+                return;
+            }
+
+            const name = document.getElementById('userName').value;
+
+            if (!name) {
+                showToast('Please enter your name', 'error');
+                return;
+            }
+
+            // Update user data
+            currentUser.name = name;
+
+            // Get profile picture if uploaded
+            const img = document.getElementById('profileImage');
+            if (img.src && img.style.display !== 'none') {
+                currentUser.profilePic = img.src;
+            }
+
+            // Save to both storage locations for compatibility
+            localStorage.setItem('currentUser', JSON.stringify(currentUser));
+            localStorage.setItem('loginUser', JSON.stringify(currentUser));
+
+            // Update in users list
+            let users = JSON.parse(localStorage.getItem('floodUsers') || '[]');
+            const index = users.findIndex(u => u.email === currentUser.email);
+            if (index !== -1) {
+                users[index].name = name;
+                if (currentUser.profilePic) {
+                    users[index].profilePic = currentUser.profilePic;
+                }
+                localStorage.setItem('floodUsers', JSON.stringify(users));
+            }
+
+            showToast('Profile saved successfully!', 'success');
+        }
+
+        // ===== PREFERENCES =====
+        function loadPreferences() {
+            if (!currentUser) return;
+
+            const prefsKey = 'userPrefs_' + currentUser.id;
+            const prefs = JSON.parse(localStorage.getItem(prefsKey)) || {};
+
+            // Apply to UI if values exist
+            if (prefs.emailNotifs !== undefined) 
+                document.getElementById('emailNotifs').checked = prefs.emailNotifs;
+            if (prefs.pushNotifs !== undefined) 
+                document.getElementById('pushNotifs').checked = prefs.pushNotifs;
+            if (prefs.locationServices !== undefined) 
+                document.getElementById('locationServices').checked = prefs.locationServices;
+            if (prefs.lowAlerts !== undefined) 
+                document.getElementById('lowAlerts').checked = prefs.lowAlerts;
+            if (prefs.mediumAlerts !== undefined) 
+                document.getElementById('mediumAlerts').checked = prefs.mediumAlerts;
+            if (prefs.highAlerts !== undefined) 
+                document.getElementById('highAlerts').checked = prefs.highAlerts;
+        }
+
+        function savePreferences() {
+            if (!currentUser) return;
+
+            const prefs = {
+                emailNotifs: document.getElementById('emailNotifs').checked,
+                pushNotifs: document.getElementById('pushNotifs').checked,
+                locationServices: document.getElementById('locationServices').checked,
+                lowAlerts: document.getElementById('lowAlerts').checked,
+                mediumAlerts: document.getElementById('mediumAlerts').checked,
+                highAlerts: document.getElementById('highAlerts').checked
+            };
+
+            const prefsKey = 'userPrefs_' + currentUser.id;
+            localStorage.setItem(prefsKey, JSON.stringify(prefs));
+            
+            showToast('Preferences saved!', 'success');
+        }
+
+        // ===== SECURITY =====
+        function changePassword() {
+            const current = document.getElementById('currentPassword').value;
+            const newPass = document.getElementById('newPassword').value;
+            const confirm = document.getElementById('confirmPassword').value;
+
+            if (!current || !newPass || !confirm) {
+                showToast('Please fill all password fields', 'error');
+                return;
+            }
+
+            if (newPass.length < 4) {
+                showToast('Password must be at least 4 characters', 'error');
+                return;
+            }
+
+            if (newPass !== confirm) {
+                showToast('Passwords do not match', 'error');
+                return;
+            }
+
+            // Verify current password
+            let users = JSON.parse(localStorage.getItem('floodUsers') || '[]');
+            const userIndex = users.findIndex(u => u.email === currentUser.email);
+            
+            if (userIndex === -1 || users[userIndex].password !== current) {
+                showToast('Current password is incorrect', 'error');
+                return;
+            }
+
+            // Update password
+            users[userIndex].password = newPass;
+            localStorage.setItem('floodUsers', JSON.stringify(users));
+
+            // Clear fields
+            document.getElementById('currentPassword').value = '';
+            document.getElementById('newPassword').value = '';
+            document.getElementById('confirmPassword').value = '';
+
+            showToast('Password updated successfully!', 'success');
+        }
+
+        // ===== ACCOUNT MANAGEMENT =====
+        function deleteAccount() {
+            if (!currentUser) return;
+
+            if (confirm('Are you sure you want to delete your account? This cannot be undone.')) {
+                // Remove from users list
+                let users = JSON.parse(localStorage.getItem('floodUsers') || '[]');
+                users = users.filter(u => u.email !== currentUser.email);
+                localStorage.setItem('floodUsers', JSON.stringify(users));
+
+                // Remove preferences
+                localStorage.removeItem('userPrefs_' + currentUser.id);
+
+                // Clear current user
+                localStorage.removeItem('currentUser');
+                localStorage.removeItem('loginUser');
+
+                showToast('Account deleted successfully', 'success');
+                
+                setTimeout(() => {
+                    window.location.href = 'login.html';
+                }, 1500);
+            }
+        }
+
+        // ===== NAVIGATION =====
+        function goBack() {
+            window.location.href = 'index.html';
+        }
+
+        function logout() {
+            if (confirm('Are you sure you want to logout?')) {
+                localStorage.removeItem('currentUser');
+                localStorage.removeItem('loginUser');
+                window.location.href = 'login.html';
+            }
+        }
+
+        // ===== TOAST =====
+        function showToast(message, type = 'info') {
+            const toast = document.getElementById('toast');
+            toast.textContent = message;
+            toast.className = `toast ${type}`;
+            toast.style.display = 'block';
+
+            setTimeout(() => {
+                toast.style.display = 'none';
+            }, 3000);
+        }
+    </script>
+</body>
+</html>
